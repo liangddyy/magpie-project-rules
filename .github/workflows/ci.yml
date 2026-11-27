@@ -1,0 +1,42 @@
+name: Verify plugin
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --registry=https://registry.npmjs.org/
+      - name: Install test browser on the disposable runner
+        run: npx playwright install chrome
+      - name: Validate API contract
+        run: npm run check:contract
+      - name: Run unit, API and browser regressions
+        run: npm run test:coverage
+      - name: Inspect distributable contents
+        shell: pwsh
+        run: |
+          $package = @(npm pack --dry-run --json --logs-max=0 | ConvertFrom-Json)[0]
+          if ($LASTEXITCODE -ne 0) { throw 'npm pack failed' }
+          $blocked = @($package.files | Where-Object {
+            $_.path -match '(^|/)(tests|scripts|openspec|release|plugin-data|\.test-artifacts|\.worktrees|\.github)(/|$)|runtime-.*\.js$|(^|/)(\.env.*|\.npmrc|state\.json|.*\.(log|tmp))$'
+          })
+          if ($blocked.Count) { throw 'Private or development files entered the package' }
+          $required = @('index.mjs', 'page/index.html', 'page/workspace.html', 'THIRD_PARTY_NOTICES.md', 'node_modules/marked/lib/marked.esm.js', 'node_modules/marked/LICENSE', 'node_modules/dompurify/dist/purify.es.mjs', 'node_modules/dompurify/LICENSE', 'node_modules/dompurify/LICENSE-MPL')
+          foreach ($file in $required) {
+            if ($file -notin $package.files.path) { throw "Required package file missing: $file" }
+          }
+          Write-Output "Checked $($package.files.Count) package files. No publication performed."
