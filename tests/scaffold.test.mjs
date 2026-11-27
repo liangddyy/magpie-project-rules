@@ -31,3 +31,12 @@ test('the public GitHub release includes the approved MIT grant without enabling
   assert.ok(license.includes('Copyright (c) 2026 liangddyy'));
   assert.ok(license.includes('Permission is hereby granted, free of charge'));
 });
+
+test('Git installation downloads runtime dependencies without lifecycle scripts or missing bundles', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
+  assert.equal(manifest.bundledDependencies, undefined);
+  assert.equal(manifest.bundleDependencies, undefined);
+  assert.equal(manifest.dependencies.marked, '18.3.0');
+  assert.equal(manifest.dependencies.dompurify, '3.5.0');
+  for (const name of ['preinstall', 'install', 'postinstall', 'prepare']) assert.equal(manifest.scripts[name], undefined);
+});

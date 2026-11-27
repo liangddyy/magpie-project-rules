@@ -18,6 +18,9 @@ jobs:
         with:
           node-version: '22.18.0'
           cache: npm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --registry=https://registry.npmjs.org/
       - name: Install test browser on the disposable runner
@@ -26,6 +29,8 @@ jobs:
         run: npm run check:contract
       - name: Run unit, API and browser regressions
         run: npm run test:coverage
+      - name: Verify clean Git installation using Magpie's no-scripts flow
+        run: npm run check:install
       - name: Inspect distributable contents
         shell: pwsh
         run: |
@@ -35,7 +40,7 @@ jobs:
             $_.path -match '(^|/)(tests|scripts|openspec|release|plugin-data|\.test-artifacts|\.worktrees|\.github)(/|$)|runtime-.*\.js$|(^|/)(\.env.*|\.npmrc|state\.json|.*\.(log|tmp))$'
           })
           if ($blocked.Count) { throw 'Private or development files entered the package' }
-          $required = @('index.mjs', 'page/index.html', 'page/workspace.html', 'THIRD_PARTY_NOTICES.md', 'node_modules/marked/lib/marked.esm.js', 'node_modules/marked/LICENSE', 'node_modules/dompurify/dist/purify.es.mjs', 'node_modules/dompurify/LICENSE', 'node_modules/dompurify/LICENSE-MPL')
+          $required = @('index.mjs', 'page/index.html', 'page/workspace.html', 'THIRD_PARTY_NOTICES.md', 'LICENSE', 'package.json')
           foreach ($file in $required) {
             if ($file -notin $package.files.path) { throw "Required package file missing: $file" }
           }

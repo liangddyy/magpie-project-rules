@@ -22,6 +22,14 @@ The E2E suite uses a fresh headless system Chrome. A dedicated `iframe sandbox="
 
 ## Latest automated verification
 
+### 0.1.5 Git installation dependencies
+
+Using Magpie-managed Bun 1.4.5, an independent consumer installed published commit `51b8eb9` with `bun add --ignore-scripts`: only the plugin was installed and importing it failed with missing `marked`, matching the reported error. A new manifest regression, hoisted browser fixture and clean local-Git installation smoke all failed before the fix (bundle assertion, vendor HTTP 500 and missing installed dependency respectively).
+
+Version 0.1.5 removes the unfulfilled bundle declarations and resolves the two fixed vendor routes using ESM package resolution. The fresh full coverage run passed 126/126 with no failures, cancellations or skips (all-files coverage including tests: 99.35% lines, 93.02% branches, 90.33% functions). OpenAPI validation passed. The separate clean-Git Bun smoke passed: four packages installed with scripts disabled, successful plugin import, bootstrap and both browser ESM modules; the hoisted Chrome fixture also passed Markdown rendering and preview sanitization, including an independent review rerun. A fresh `npm ci --ignore-scripts` with TLS verification enabled passed. The 61-file dry-run package contains no development/private paths or bundled dependencies; CI YAML parses and includes the new installation gate.
+
+These are local checks, not verification of a newly pushed GitHub commit or the real Magpie installation. Earlier extracted-tarball checks below describe historical bundled releases and did not cover Git installation; they do not establish that the previous Git distribution worked.
+
 ### Windows runner fixture paths
 
 The first real GitHub Actions run exposed a test-fixture portability issue: Windows supplied a short-name temporary path while the service correctly returned its canonical path, causing 28 path comparisons/mock matches to fail. The fixture helper now resolves the temporary parent before creating or recording cleanup targets. A filesystem-alias regression failed before this correction and passed afterward; it changes no production behavior. The fresh local full run passed 124/124 with no failures, cancellations or skips (all-files coverage including tests: 99.34% lines, 92.97% branches, 90.57% functions). An independent review verified the controlled junction cleanup and mock restoration. The next remote run must still be read before claiming CI success.

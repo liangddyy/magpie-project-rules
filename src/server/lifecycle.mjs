@@ -38,8 +38,8 @@ export async function startService({ port = 3497, workspace } = {}) {
       }
       const asset = url.pathname.match(/^\/assets\/([a-z][a-z0-9-]*\.(?:js|css))$/);
       if (asset && request.method === 'GET') { cors = auth.cors(request); return send(200, await readFile(new URL(`../../page/${asset[1]}`, import.meta.url), 'utf8'), asset[1].endsWith('.css') ? 'text/css' : 'text/javascript'); }
-      const vendors = { '/vendor/marked.js': '../../node_modules/marked/lib/marked.esm.js', '/vendor/purify.js': '../../node_modules/dompurify/dist/purify.es.mjs' };
-      if (vendors[url.pathname] && request.method === 'GET') { cors = auth.cors(request); return send(200, await readFile(new URL(vendors[url.pathname], import.meta.url), 'utf8'), 'text/javascript'); }
+      const vendors = { '/vendor/marked.js': 'marked', '/vendor/purify.js': 'dompurify' };
+      if (Object.hasOwn(vendors, url.pathname) && request.method === 'GET') { cors = auth.cors(request); return send(200, await readFile(new URL(import.meta.resolve(vendors[url.pathname])), 'utf8'), 'text/javascript'); }
       throw new Problem('not-found', 404);
     } catch (error) {
       if (!response.headersSent) send(error instanceof Problem ? error.status : 500, publicError(error));

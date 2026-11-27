@@ -19,6 +19,8 @@ Checked against the official implementation on 2026-11-27. The owner approved th
 
 An npm release is not required for this route. The package's `private: true` blocks accidental npm publishing, not GitHub installation or topic discovery. A private **GitHub repository**, however, is not included by public topic discovery.
 
+Git installation uses Magpie's `bun add --ignore-scripts` flow. Keep runtime packages as ordinary pinned `dependencies`; a `bundledDependencies` declaration without actual Git-tracked bundles causes Bun to skip their installation. No install/prepare build script may be required. Before pushing, run `npm run check:install` with Bun available (or `BUN_BIN` set). It installs a temporary Git snapshot into an independent consumer, not into the user's Magpie configuration. Version 0.1.5 also resolves browser assets through ESM package resolution so shared/hoisted dependencies work. Its tarball is not a standalone dependency bundle.
+
 ## No community submission
 
 The community's curated list is separate from GitHub discovery. The owner explicitly chose not to submit a PR to [magpie-community/plugins](https://github.com/magpie-community/plugins). No registry entry, organization-scoped package or endorsement is needed for the selected topic route.
