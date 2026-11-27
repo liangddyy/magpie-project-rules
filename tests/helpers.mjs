@@ -1,9 +1,9 @@
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 export async function fixture(context, files = {}) {
-  const prefix = path.join(tmpdir(), 'magpie-rules-');
+  const prefix = path.join(await realpath(tmpdir()), 'magpie-rules-');
   const root = await mkdtemp(prefix);
   context.after(async () => {
     if (!path.resolve(root).startsWith(path.resolve(prefix))) throw new Error('Unsafe fixture cleanup');

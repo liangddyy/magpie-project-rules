@@ -22,6 +22,10 @@ The E2E suite uses a fresh headless system Chrome. A dedicated `iframe sandbox="
 
 ## Latest automated verification
 
+### Windows runner fixture paths
+
+The first real GitHub Actions run exposed a test-fixture portability issue: Windows supplied a short-name temporary path while the service correctly returned its canonical path, causing 28 path comparisons/mock matches to fail. The fixture helper now resolves the temporary parent before creating or recording cleanup targets. A filesystem-alias regression failed before this correction and passed afterward; it changes no production behavior. The fresh local full run passed 124/124 with no failures, cancellations or skips (all-files coverage including tests: 99.34% lines, 92.97% branches, 90.57% functions). An independent review verified the controlled junction cleanup and mock restoration. The next remote run must still be read before claiming CI success.
+
 ### Approved MIT and GitHub topic publication
 
 After the owner approved MIT and GitHub topic discovery without a community PR, the fresh main-root run passed 123/123 tests with zero failures, cancellations or skips. The all-files report (including test modules) showed 99.37% lines, 93.09% branches and 90.52% functions. The added MIT regression first failed against `UNLICENSED`, then passed with the license file, matching manifest/lockfile and retained npm-publication protection. Contract and strict OpenSpec validation passed. The 102-file dry-run tarball includes the MIT grant and required dependency notices, with no private/development paths. Independent review found no publication blocker.
