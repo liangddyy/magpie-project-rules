@@ -4,21 +4,23 @@ The repository root is the source and future Git submission entry point. A fresh
 
 ## Prerequisites and checks
 
-- Windows with a local NTFS test directory for write tests.
+- Windows with a local fixed NTFS test directory, or macOS with a local APFS/HFS+ test directory for write tests.
 - Node.js 22.18.0 and npm; browser regressions use installed Google Chrome in a separate headless profile.
 - Magpie is not required for the automated fixture suites. Native acceptance is a separate activity.
 
-```powershell
+```sh
 npm ci --ignore-scripts --registry=https://registry.npmjs.org/
 npm run check:contract
 npm run test:coverage
 npm run check:install
-npm pack --dry-run
+npm run check:package
 ```
 
-The GitHub workflow installs Chrome only on its disposable Windows runner. Do not install/replace a contributor's browser automatically. If Chrome is absent locally, arrange its installation separately before running the browser suites. CI has no npm publication, GitHub release, repository-write or production-deployment step. Check the actual Actions run for the commit being released; local verification is not evidence that a remote run passed.
+The GitHub workflow covers Windows and macOS and installs Chrome only on its disposable runners. Do not install/replace a contributor's browser automatically. If Chrome is absent locally, arrange its installation separately before running the browser suites. CI has no npm publication, GitHub release, repository-write or production-deployment step. Check the actual Actions run for the commit being released; local verification is not evidence that a remote run passed.
 
 `check:install` requires Git and Bun on PATH, or `BUN_BIN` pointing to Magpie's managed Bun executable. It copies tracked working-tree files to a temporary Git repository, commits only that disposable fixture, and installs it into a separate temporary consumer with `bun add --ignore-scripts`. Runtime dependencies must be downloaded normally; do not declare `bundledDependencies` without committing actual bundles. The smoke imports the installed plugin and checks bootstrap and both browser ESM modules under Bun. The regular browser suite separately verifies a hoisted installation and sanitized preview. Neither check uses the real Magpie configuration. A tarball extraction alone is not a complete installation; its ordinary dependencies still need installing.
+
+On this macOS validation machine, PATH Bun 1.2.18 cannot resolve the disposable Git installation. Use Magpie's managed Bun instead, for example `BUN_BIN="$HOME/.cache/magpie/bun/1.4.2/magpie-bun" npm run check:install` when that executable exists. The smoke also creates and saves an anonymous rule document under Bun to verify native filesystem support. Do not upgrade or replace the user's global Bun automatically.
 
 Tests create and clean up exact anonymous fixture paths. Do not use a discovered project or a real Magpie configuration as a write fixture. Never commit `page/runtime-*.js`, `.test-artifacts/`, `release/`, dependencies, environment files or plugin state. Keep a failed/incomplete native check unverified rather than substituting browser evidence.
 

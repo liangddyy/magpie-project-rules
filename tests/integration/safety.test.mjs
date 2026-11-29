@@ -19,7 +19,7 @@ async function settledOperation(operations, id) {
   assert.fail('Operation did not reach a terminal state.');
 }
 
-test('post-commit entry graph failures retain an unknown result and target lock', { skip: process.platform !== 'win32' }, async context => {
+test('post-commit entry graph failures retain an unknown result and target lock', async context => {
   const root = await fixture(context);
   const projectId = 'project';
   const documents = new DocumentsAPI({ projects: new Map([[projectId, { path: root }]]), settings: { ignored: [] } });
@@ -103,7 +103,7 @@ test('operation capacity preserves existing pending and terminal records', async
   assert.equal(executions, 1);
 });
 
-test('creation revalidates a confirmed parent replaced by an external junction', { skip: process.platform !== 'win32' }, async context => {
+test('creation revalidates a confirmed parent replaced by an external junction', async context => {
   const root = await fixture(context, { 'docs/existing.md': 'internal' });
   const outside = await fixture(context, { 'sentinel.md': 'outside-original' });
   const target = 'docs/missing.md';

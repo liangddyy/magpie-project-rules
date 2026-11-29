@@ -3,9 +3,14 @@
 ## Supported validation baseline
 
 - Windows amd64 with Magpie 0.1.4572, managed Bun 1.4.5 and WebView2 158.0.4370.33.
-- Automated fixtures use Node.js 22.18.0 and separate headless Google Chrome profiles.
-- File writes are allowed only on Windows fixed local NTFS drives after capability/ACL checks. Network/UNC/WSL and unverified environments stay read-only or are rejected.
-- No macOS, Linux or remote-deployment support is claimed.
+- macOS 26.6.2 with Magpie 0.1.4572, managed Bun 1.4.2 and Node.js 25.8.1; automated filesystem/API/headless Chrome evidence, with native WebView/Finder acceptance still outstanding.
+- Windows fixtures historically used Node.js 22.18.0. CI now declares Windows and macOS runners on Node.js 22.18.0; local verification is not evidence of a completed remote run.
+- Writes are allowed on Windows fixed local NTFS drives after capability/ACL checks, and macOS APFS/HFS+ after filesystem checks with owner/group/mode/ACL preservation. The actual file or existing creation parent is checked, including nested mounts. Network/UNC/WSL and unverified environments stay read-only or are rejected.
+- Linux and remote-deployment support are not claimed.
+
+Version 0.1.6 discovers Magpie in `/Applications/Magpie.app` or `~/Applications/Magpie.app` without relying on a GUI process's PATH. An explicit `magpiePath` still takes precedence. macOS file reveal dispatches `/usr/bin/open -R` with a separate absolute path argument; Windows retains Explorer. Both require project-boundary revalidation. Save supports Cmd+S and Ctrl+S.
+
+The macOS installation smoke uses Magpie's managed Bun 1.4.2 and verifies a clean Git installation with lifecycle scripts disabled, plugin import, actual create/save, bootstrap and both browser ESM modules. The machine's separate PATH Bun 1.2.18 failed local Git dependency resolution; it was not upgraded or used as the compatibility baseline. See [development](../CONTRIBUTING.md) for `BUN_BIN`.
 
 Local-directory installation and the plugin-managed loopback service were verified in an isolated Magpie application-data configuration. The host starts/stops the service; a separately operated daemon is not required. A clean GitHub installation still needs checking after the actual public repository is created.
 

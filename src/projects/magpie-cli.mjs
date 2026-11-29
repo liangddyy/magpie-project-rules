@@ -1,11 +1,15 @@
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
+import os from 'node:os';
 
-export function magpieExecutable(configured = '') {
+export function magpieExecutable(configured = '', { platform = process.platform, env = process.env, home = os.homedir(), exists = existsSync } = {}) {
   if (configured) return configured;
-  const local = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'magpie', 'magpie.com');
-  return process.platform === 'win32' && existsSync(local) ? local : 'magpie';
+  const candidates = platform === 'darwin' ? [
+    '/Applications/Magpie.app/Contents/MacOS/magpie',
+    path.posix.join(home, 'Applications/Magpie.app/Contents/MacOS/magpie'),
+  ] : platform === 'win32' && env.LOCALAPPDATA ? [path.win32.join(env.LOCALAPPDATA, 'Programs', 'magpie', 'magpie.com')] : [];
+  return candidates.find(candidate => exists(candidate)) || 'magpie';
 }
 
 export function createExecutor(executable = magpieExecutable(), launch = execFile) {

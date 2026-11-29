@@ -1,6 +1,6 @@
 {
   "name": "magpie-project-rules",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "A local, single-file project rules workspace for Magpie",
   "private": true,
   "license": "MIT",
@@ -17,6 +17,7 @@
     "test:coverage": "node --test --test-concurrency=1 --experimental-test-coverage",
     "check:contract": "node scripts/check-contract.mjs",
     "check:install": "node --test scripts/check-git-install.mjs",
+    "check:package": "node scripts/check-package.mjs",
     "test:e2e": "node --test tests/e2e/workspace.test.mjs"
   },
   "dependencies": {"marked": "18.3.0", "dompurify": "3.5.0"},

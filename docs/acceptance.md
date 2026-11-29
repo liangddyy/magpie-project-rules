@@ -24,7 +24,13 @@ Native application data, plugin state and fixture Library entries used an isolat
 | Native Console/CSP capture | **Not verified**; no supported capture route was available |
 | Actual Explorer window visibility and selected file | **Not verified**; launcher tests inject fake processes |
 
-Native testing exposed opaque-origin module loading, epoch-header visibility and repeated readiness-write reload defects; fixes were retested. No remote, macOS, Linux, UNC/WSL or special-filesystem write compatibility is claimed.
+Native Windows testing exposed opaque-origin module loading, epoch-header visibility and repeated readiness-write reload defects; fixes were retested. That historical native acceptance did not assess macOS. No remote, Linux, UNC/WSL or special-filesystem write compatibility is claimed.
+
+## macOS 0.1.6 evidence
+
+On macOS 26.6.2, Node.js 25.8.1 and Magpie-managed Bun 1.4.2, disposable fixtures verify APFS create/save, content conflicts, permission-change rejection, exact short-content replacement, real extended ACL and owner/group/mode retention, and an extended attribute. Headless Chrome verifies Cmd+S and the existing navigation, reconnect and dirty-buffer protections. Finder process arguments, failure and timeout are verified using an injected launcher, not a visible Finder window. Real Magpie 0.1.4572 CLI discovery and authorized project-source queries succeeded without reading conversation bodies or changing authorization.
+
+The clean Git Bun smoke verifies dependency installation without scripts and actual native create/save, bootstrap and both browser ESM modules. The user's global Bun and Magpie configuration were not replaced. Native macOS plugin-frame rendering, Console/CSP capture and visible Finder selection remain unverified; the Windows evidence above does not establish them.
 
 ## Automated refinements
 

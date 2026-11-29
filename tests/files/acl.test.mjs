@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, chmod, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fixture } from '../helpers.mjs';
 import { atomicWrite } from '../../src/files/atomic-write.mjs';
@@ -29,5 +29,32 @@ test('Windows replacement retains the protected original owner, group and access
   const after = await aclSnapshot(target);
   assert.deepEqual(after, before);
   assert.equal(await readFile(target, 'utf8'), 'protected-saved');
+  assert.deepEqual(await readdir(root), ['AGENTS.md']);
+});
+
+test('macOS replacement retains mode, owner, group, ACL and extended attributes without trailing bytes', { skip: process.platform !== 'darwin' }, async context => {
+  const root = await fixture(context, { '规则 & notes.md': '\ufefflong original content\r\n' });
+  const target = path.join(root, '规则 & notes.md');
+  await chmod(target, 0o640);
+  await execute('/bin/chmod', ['+a', 'everyone deny execute', target]);
+  await execute('/usr/bin/xattr', ['-w', 'org.magpie.fixture', 'preserved', target]);
+  const before = await stat(target);
+  const acl = (await execute('/bin/ls', ['-lde', target])).stdout.split('\n').slice(1);
+  assert.ok(acl.some(line => line.includes('deny execute')));
+  await atomicWrite(target, Buffer.from('\ufeffok\r\n'));
+  const after = await stat(target);
+  assert.deepEqual([after.mode, after.uid, after.gid], [before.mode, before.uid, before.gid]);
+  assert.deepEqual((await execute('/bin/ls', ['-lde', target])).stdout.split('\n').slice(1), acl);
+  assert.equal((await execute('/usr/bin/xattr', ['-p', 'org.magpie.fixture', target])).stdout.trim(), 'preserved');
+  assert.equal(await readFile(target, 'utf8'), '\ufeffok\r\n');
+  assert.deepEqual(await readdir(root), ['规则 & notes.md']);
+});
+
+test('macOS permission changes before replacement reject the save and remove the temporary file', { skip: process.platform !== 'darwin' }, async context => {
+  const root = await fixture(context, { 'AGENTS.md': 'original' });
+  const target = path.join(root, 'AGENTS.md');
+  await chmod(target, 0o600);
+  await assert.rejects(atomicWrite(target, Buffer.from('new'), { beforeReplace: () => chmod(target, 0o640) }), { code: 'unsupported' });
+  assert.equal(await readFile(target, 'utf8'), 'original');
   assert.deepEqual(await readdir(root), ['AGENTS.md']);
 });

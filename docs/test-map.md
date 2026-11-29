@@ -1,5 +1,15 @@
 # Verification map
 
+## macOS compatibility — 0.1.6
+
+On macOS 26.6.2 with Node.js 25.8.1, the final full coverage run passed 131 of 132 tests, with zero failures/cancellations and one explicitly skipped Windows-native ACL test. Coverage across reported files is 97.44% lines, 89.90% branches and 93.21% functions; Windows-only helper branches are not exercised on this machine. Existing unknown-create and changed-parent safety cases now run on both supported platforms.
+
+New coverage includes system/user app-bundle CLI discovery, APFS/HFS+ qualification and failed/network-type probes, real macOS owner/group/mode/extended ACL and xattr retention, shortened BOM/CRLF replacement, permission-change rejection, Finder literal arguments and timeout, API/browser reveal guards and one-write Cmd+S saving. A coverage run exposed a fixture race between post-create graph refresh and injected external modification; the browser test now awaits that graph response before injecting the conflict, and the final full run passes.
+
+OpenAPI validation, the 61-file package check and strict `macos-compatibility` OpenSpec validation passed. The clean Git installation smoke passed under Magpie-managed Bun 1.4.2, including actual create/save and both vendor modules. PATH Bun 1.2.18 failed Git dependency resolution and was not changed. CI YAML parses with Windows/macOS runners; no remote CI result is claimed. Native macOS WebView, Console/CSP and visible Finder acceptance remain outstanding; see [acceptance](acceptance.md).
+
+## Historical verification
+
 Some of the planned narrow test filenames were consolidated into domain suites rather than duplicated. The behavior is not deferred:
 
 | Tasks | Actual suites |

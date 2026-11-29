@@ -1,9 +1,14 @@
 import { execFile } from 'node:child_process';
 import path from 'node:path';
+import { statfs } from 'node:fs/promises';
 
 const volumes = new Map();
-export async function writableVolume(root) {
-  if (process.platform !== 'win32') return false;
+export async function writableVolume(root, { platform = process.platform, inspectVolume = statfs } = {}) {
+  if (platform === 'darwin') {
+    try { return [0x1a, 0x11].includes(Number((await inspectVolume(root)).type)); }
+    catch { return false; }
+  }
+  if (platform !== 'win32') return false;
   const drive = path.parse(root).root.slice(0, 2).toUpperCase();
   if (!/^[A-Z]:$/.test(drive) || /^(?:\\\\|\/\/)/.test(root)) return false;
   if (!volumes.has(drive)) volumes.set(drive, new Promise(resolve => {

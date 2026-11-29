@@ -9,7 +9,7 @@ import { createDocument } from '../../src/files/create-document.mjs';
 import { atomicWrite } from '../../src/files/atomic-write.mjs';
 import { Operations } from '../../src/server/operations.mjs';
 
-test('Windows atomic replacement preserves BOM/CRLF; stale same-size/time edits conflict', async context => {
+test('atomic replacement preserves BOM/CRLF; stale same-size/time edits conflict', async context => {
   const root = await fixture(context, { 'AGENTS.md': '\ufeffone\r\n' });
   const initial = await readDocument(root, 'AGENTS.md');
   const saved = await saveDocument(root, 'AGENTS.md', initial.version, 'two\r\n');

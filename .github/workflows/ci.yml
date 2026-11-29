@@ -9,8 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -32,16 +36,4 @@ jobs:
       - name: Verify clean Git installation using Magpie's no-scripts flow
         run: npm run check:install
       - name: Inspect distributable contents
-        shell: pwsh
-        run: |
-          $package = @(npm pack --dry-run --json --logs-max=0 | ConvertFrom-Json)[0]
-          if ($LASTEXITCODE -ne 0) { throw 'npm pack failed' }
-          $blocked = @($package.files | Where-Object {
-            $_.path -match '(^|/)(tests|scripts|openspec|release|plugin-data|\.test-artifacts|\.worktrees|\.github)(/|$)|runtime-.*\.js$|(^|/)(\.env.*|\.npmrc|state\.json|.*\.(log|tmp))$'
-          })
-          if ($blocked.Count) { throw 'Private or development files entered the package' }
-          $required = @('index.mjs', 'page/index.html', 'page/workspace.html', 'THIRD_PARTY_NOTICES.md', 'LICENSE', 'package.json')
-          foreach ($file in $required) {
-            if ($file -notin $package.files.path) { throw "Required package file missing: $file" }
-          }
-          Write-Output "Checked $($package.files.Count) package files. No publication performed."
+        run: npm run check:package

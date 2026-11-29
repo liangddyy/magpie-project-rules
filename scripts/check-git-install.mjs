@@ -37,10 +37,19 @@ test('Bun installs a clean Git snapshot with scripts disabled and serves both br
   await assert.rejects(stat(path.join(installed, 'node_modules')), { code: 'ENOENT' });
   await writeFile(path.join(consumer, 'smoke.mjs'), `
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import plugin from 'magpie-project-rules';
 import { startService } from './node_modules/magpie-project-rules/src/server/lifecycle.mjs';
+import { createDocument } from './node_modules/magpie-project-rules/src/files/create-document.mjs';
+import { saveDocument } from './node_modules/magpie-project-rules/src/files/save-document.mjs';
 assert.equal(typeof plugin, 'function');
+const project = fileURLToPath(new URL('./project', import.meta.url));
+await mkdir(project);
+const document = await createDocument(project, 'AGENTS.md');
+assert.equal(document.readOnly, false);
+await saveDocument(project, 'AGENTS.md', document.version, '# Bun write smoke');
+assert.equal(await readFile(new URL('./project/AGENTS.md', import.meta.url), 'utf8'), '# Bun write smoke');
 const service = await startService({ port: 0 });
 try {
   const page = await fetch(service.url);
@@ -55,7 +64,7 @@ try {
     const module = await import('data:text/javascript;base64,' + Buffer.from(content).toString('base64'));
     assert.equal(typeof (name === 'marked' ? module.marked.parse : module.default), 'function');
   }
-  console.log('Clean Git installation: plugin import, bootstrap and both browser ESM modules passed.');
+  console.log('Clean Git installation: plugin import, native create/save, bootstrap and both browser ESM modules passed.');
 } finally { await service.close(); }
 `);
   context.diagnostic((await run(bun, ['smoke.mjs'], consumer)).trim());

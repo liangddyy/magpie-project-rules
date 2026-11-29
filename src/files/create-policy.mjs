@@ -25,6 +25,7 @@ export async function createPlan(root, target) {
       catch (error) { if (error.code !== 'ENOENT') throw error; directories.unshift(parent); parent = path.dirname(parent); }
       if (directories.length > 32) return unavailable('目录层级超过限制。');
     }
+    if (!await writableVolume(parent)) return unavailable('目标所在文件系统尚未验证安全创建。');
     return { allowed: true, reason: '', target: resolved.path, directories };
   } catch { return unavailable('目标不在可访问的项目目录内。'); }
 }

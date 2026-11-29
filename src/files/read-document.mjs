@@ -37,7 +37,7 @@ export async function readDocument(root, target) {
     catch { content = new TextDecoder().decode(bytes); reason = '编码无法安全往返，文件仅可读取。'; }
     if (inspected.linked || stat.nlink > 1n) reason = '链接或共享文件仅可读取。';
     if (/^(?:\\\\|\/\/)/.test(inspected.root)) reason = '网络文件系统尚未验证，仅可读取。';
-    if (!await writableVolume(inspected.root)) reason = '首版仅支持已验证的 Windows 本地固定 NTFS 磁盘写入；此位置仅可读取。';
+    if (!await writableVolume(inspected.physical)) reason = '仅支持 macOS 本地 APFS/HFS+ 或 Windows 本地固定 NTFS 磁盘写入；此位置仅可读取。';
     return { path: path.relative(inspected.root, inspected.path).replaceAll('\\', '/'), absolutePath: inspected.path, physical: inspected.physical, content, version: `${identity(stat)}:${digest(bytes)}`, readOnly: Boolean(reason), reason, stat, bom, bytes };
   } finally { await handle.close(); }
 }

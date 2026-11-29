@@ -60,7 +60,7 @@ paths:
       - {name: documentId, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
     post:
       operationId: revealDocument
-      description: 'User-initiated Windows Explorer dispatch for an available, revalidated project document. Never accepts filesystem paths or commands. No automatic retry; success confirms dispatch, not a visible window.'
+      description: 'User-initiated Windows Explorer or macOS Finder dispatch for an available, revalidated project document. Never accepts filesystem paths or commands. No automatic retry; success confirms dispatch, not a visible window.'
       requestBody:
         required: true
         content:

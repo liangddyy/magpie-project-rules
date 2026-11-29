@@ -9,9 +9,9 @@ export async function atomicWrite(target, bytes, { beforeReplace, afterReplace }
   let committed = false;
   try {
     const mode = (await stat(target)).mode;
-    const handle = await open(temporary, 'wx', mode);
+    const handle = await open(temporary, 'wx', process.platform === 'darwin' ? 0o600 : mode);
     let acl;
-    try { acl = await preserveAcl(target, temporary); await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
+    try { acl = await preserveAcl(target, temporary); await handle.truncate(0); await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
     await beforeReplace?.();
     await verifyAcl(target, acl);
     await rename(temporary, target);

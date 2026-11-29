@@ -43,7 +43,9 @@ test('three-column single-file workflow covers discovery, protection, create, co
   await page.getByRole('button', { name: 'docs/missing.md', exact: true }).click();
   await page.getByRole('button', { name: '创建并编辑', exact: true }).click();
   assert.ok((await page.locator('#confirm-create').innerText()).includes('docs'));
+  const createdGraph = page.waitForResponse(response => response.request().method() === 'GET' && response.url().endsWith('/graph'));
   await page.getByRole('button', { name: '确认创建', exact: true }).click();
+  await createdGraph;
   await page.waitForFunction(() => document.querySelector('#file-path').textContent === 'docs/missing.md' && document.querySelector('#file-state').textContent === '已保存');
   assert.equal(await readFile(path.join(root, 'docs/missing.md'), 'utf8'), '');
   await page.locator('#source').fill('mine');

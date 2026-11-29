@@ -10,7 +10,7 @@ export function explorerArguments(target) {
 }
 
 export async function revealDocument(root, target, { launch = spawn, platform = process.platform, windowsRoot = process.env.SystemRoot || 'C:\\Windows', dispatchTimeout = 5000, projectRoots = [] } = {}) {
-  if (platform !== 'win32') throw new Problem('unsupported-platform', 503, '当前仅支持 Windows 资源管理器。');
+  if (!['win32', 'darwin'].includes(platform)) throw new Problem('unsupported-platform', 503, '当前仅支持 macOS Finder 和 Windows 资源管理器。');
   let inspected;
   try { inspected = await inspectPath(root, target); }
   catch (error) {
@@ -22,14 +22,14 @@ export async function revealDocument(root, target, { launch = spawn, platform = 
   try {
     if (await isProjectBoundary(inspected.root, path.dirname(inspected.path), { projectRoots }) || await isProjectBoundary(inspected.root, path.dirname(inspected.physical), { projectRoots })) throw new Problem('unsafe-path', 403);
   } catch { throw new Problem('unsafe-path', 403, '无法安全定位此文件。'); }
-  const args = explorerArguments(inspected.path);
-  const executable = path.win32.join(windowsRoot, 'explorer.exe');
-  if (!path.win32.isAbsolute(executable)) throw new Problem('reveal-failed', 503, '无法定位系统资源管理器。');
+  const args = platform === 'darwin' ? ['-R', inspected.path] : explorerArguments(inspected.path);
+  const executable = platform === 'darwin' ? '/usr/bin/open' : path.win32.join(windowsRoot, 'explorer.exe');
+  if (platform === 'win32' && !path.win32.isAbsolute(executable)) throw new Problem('reveal-failed', 503, '无法定位系统资源管理器。');
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Problem('reveal-unconfirmed', 503, '尚未确认资源管理器请求；请勿连续重试。')), dispatchTimeout);
-    const failed = () => { clearTimeout(timer); reject(new Problem('reveal-failed', 503, '无法启动资源管理器。')); };
+    const timer = setTimeout(() => reject(new Problem('reveal-unconfirmed', 503, '尚未确认文件夹定位请求；请勿连续重试。')), dispatchTimeout);
+    const failed = () => { clearTimeout(timer); reject(new Problem('reveal-failed', 503, '无法启动文件夹定位。')); };
     try {
-      const child = launch(executable, args, { shell: false, windowsVerbatimArguments: true, windowsHide: false, stdio: 'ignore' });
+      const child = launch(executable, args, { shell: false, windowsVerbatimArguments: platform === 'win32', windowsHide: false, stdio: 'ignore' });
       child.once('error', failed);
       child.once('spawn', () => { clearTimeout(timer); child.unref(); resolve({ requested: true }); });
     } catch { failed(); }

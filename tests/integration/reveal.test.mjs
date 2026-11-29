@@ -11,7 +11,7 @@ async function setup(context) {
   const root = await fixture(context, { 'AGENTS.md': '@docs/guide.md\n@docs/missing.md\n@../outside.md\n`docs/*.md`', 'docs/guide.md': '# Guide' });
   const stateDir = await fixture(context);
   const calls = [];
-  const workspace = await createWorkspace({ stateDir, sourceLoader: async () => ({ records: [{ path: root, source: 'library', last: '' }], sources: [] }), revealOptions: { platform: 'win32', launch: (...args) => {
+  const workspace = await createWorkspace({ stateDir, sourceLoader: async () => ({ records: [{ path: root, source: 'library', last: '' }], sources: [] }), revealOptions: { launch: (...args) => {
     calls.push(args); const child = new EventEmitter(); child.unref = () => {}; queueMicrotask(() => child.emit('spawn')); return child;
   } } });
   const service = await startService({ port: 0, workspace }); context.after(() => service.close());
@@ -40,7 +40,7 @@ test('Explorer dispatch is authenticated, node-scoped and accepts only an empty 
   assert.equal(response.status, 200);
   assert.deepEqual(response.body, { requested: true });
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0][1], ['/select,', '"' + path.join(root, 'AGENTS.md') + '"']);
+  assert.deepEqual(calls[0][1], process.platform === 'darwin' ? ['-R', path.join(root, 'AGENTS.md')] : ['/select,', '"' + path.join(root, 'AGENTS.md') + '"']);
 });
 
 test('external, missing, invalid, unknown and ignored targets cannot dispatch Explorer', async context => {

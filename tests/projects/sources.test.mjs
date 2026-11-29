@@ -1,7 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSources } from '../../src/projects/sources.mjs';
-import { createExecutor } from '../../src/projects/magpie-cli.mjs';
+import { createExecutor, magpieExecutable } from '../../src/projects/magpie-cli.mjs';
+
+test('CLI discovery supports macOS application bundles, explicit paths and Windows without relying on the current host', () => {
+  const system = '/Applications/Magpie.app/Contents/MacOS/magpie';
+  const user = '/Users/test user/Applications/Magpie.app/Contents/MacOS/magpie';
+  const options = { platform: 'darwin', home: '/Users/test user', exists: candidate => candidate === system || candidate === user };
+  assert.equal(magpieExecutable('', options), system);
+  assert.equal(magpieExecutable('', { ...options, exists: candidate => candidate === user }), user);
+  assert.equal(magpieExecutable('', { ...options, exists: () => false }), 'magpie');
+  assert.equal(magpieExecutable('/custom app/magpie', { ...options, exists: () => assert.fail('explicit path must win') }), '/custom app/magpie');
+  const windows = 'C:\\Users\\test\\AppData\\Local\\Programs\\magpie\\magpie.com';
+  assert.equal(magpieExecutable('', { platform: 'win32', env: { LOCALAPPDATA: 'C:\\Users\\test\\AppData\\Local' }, exists: candidate => candidate === windows }), windows);
+  assert.equal(magpieExecutable('', { platform: 'win32', env: {}, exists: () => assert.fail('no relative install path') }), 'magpie');
+  assert.equal(magpieExecutable('', { platform: 'linux' }), 'magpie');
+});
 
 test('sources whitelist metadata, isolate failure and report truncation', async () => {
   const execute = async args => {
